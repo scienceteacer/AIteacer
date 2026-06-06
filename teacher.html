@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교사용 대시보드 - 데이터 확인</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800 antialiased">
+    
+    <div id="authModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl border border-slate-200 text-center w-full max-w-sm mx-4">
+            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-xl">🔒</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">교사용 관리자 인증</h2>
+            <p class="text-xs text-slate-500 mb-6">학생 관리 대시보드 진입을 위해<br>지정된 비밀번호를 입력하세요.</p>
+            <input type="password" id="adminPassword" placeholder="접속 암호 입력" class="border border-slate-200 p-3 w-full rounded-xl text-center mb-4 focus:outline-none focus:ring-2 focus:ring-purple-600">
+            <button onclick="checkPassword()" class="w-full bg-purple-700 text-white py-3 rounded-xl font-bold hover:bg-purple-800 transition">대시보드 로그인</button>
+        </div>
+    </div>
+
+    <div id="dashboardContent" class="max-w-5xl mx-auto px-4 py-8 space-y-6 hidden">
+        
+        <header class="bg-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <span class="text-xs font-bold text-purple-400 bg-purple-950 px-2 py-1 rounded border border-purple-800">실시간 동기화 데이터베이스</span>
+                <h1 class="text-2xl font-black mt-1">👨‍🏫 학생 연구 결과 수집 현황</h1>
+            </div>
+            <button class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
+                📥 엑셀(CSV) 데이터 추출
+            </button>
+        </header>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="py-3.5 px-6 text-left text-xs font-bold text-slate-500 tracking-wider w-28">학번</th>
+                            <th class="py-3.5 px-6 text-left text-xs font-bold text-slate-500 tracking-wider w-28">이름</th>
+                            <th class="py-3.5 px-6 text-left text-xs font-bold text-slate-500 tracking-wider">제출된 핵심 탐구 결론</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentDataList" class="divide-y divide-slate-100 bg-white">
+                        <tr>
+                            <td colspan="3" class="text-center py-8 text-sm text-slate-400">
+                                데이터베이스로부터 학생 응답 내역을 로드하는 중입니다...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script type="module">
+        // 임시 접속 비밀번호 검증 함수
+        window.checkPassword = function() {
+            const pwd = document.getElementById('adminPassword').value;
+            if(pwd === "1234") { // 실습용 비밀번호 기본값 "1234"
+                document.getElementById('authModal').classList.add('hidden');
+                document.getElementById('dashboardContent').classList.remove('hidden');
+                loadFirebaseData();
+            } else {
+                alert("인증 오류: 올바른 교사용 비밀번호가 아닙니다.");
+            }
+        }
+
+        // Firebase 데이터 연계 UI 바인딩 함수
+        function loadFirebaseData() {
+            const tbody = document.getElementById('studentDataList');
+            
+            // 실습 시 데이터베이스 수집 루프가 동작할 기본 레이아웃 샘플
+            tbody.innerHTML = `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-4 px-6 text-sm font-medium text-slate-600">10101</td>
+                    <td class="py-4 px-6 text-sm font-bold text-slate-900">김지구</td>
+                    <td class="py-4 px-6 text-sm text-slate-700 font-normal leading-relaxed">
+                        안면도는 하와이에 비해 이산화탄소 농도의 계절별 변동 폭이 훨씬 큽니다. 인근 아시아 대륙의 산업 활동과 계절풍의 영향 때문으로 추정됩니다.
+                    </td>
+                </tr>
+            `;
+        }
+    </script>
+</body>
+</html>

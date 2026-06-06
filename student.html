@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대기 중 이산화탄소 농도 변화 탐구 (학생용)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map { height: 360px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 antialiased">
+
+    <header class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-6 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">통합과학 실습</span>
+                    <h1 class="text-2xl font-extrabold tracking-tight">🌐 대기 중 이산화탄소 농도 변화 탐구</h1>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg border border-white/10 text-right">
+                    <p class="text-xs text-slate-300 font-medium">성취기준 [10통과2-02-03]</p>
+                    <p class="text-sm font-semibold text-orange-400">지구 환경 변화와 인간 활동</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-900 px-6 py-4 flex items-center gap-3 border-b border-slate-200">
+                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-bold">1</span>
+                <h2 class="text-lg font-bold text-white">하와이 vs 안면도 CO₂ 농도 추이 비교</h2>
+            </div>
+            <div class="p-6 bg-white">
+                <p class="text-sm text-slate-500 mb-4">💡 2018년부터 2022년까지의 평균 대기 중 이산화탄소 농도 변화 그래프를 분석해 보세요.</p>
+                <div class="relative w-full h-[320px]">
+                    <canvas id="co2Chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="bg-slate-900 px-6 py-4 flex items-center gap-3 border-b border-slate-200">
+                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold">2</span>
+                <h2 class="text-lg font-bold text-white">해양 기후 변화 감시 거점 탐색</h2>
+            </div>
+            <div class="p-6 bg-white">
+                <p class="text-sm text-slate-500 mb-4">🗺️ 지도의 마커를 클릭하여 우리나라 기후 변화 분석의 중심 기지 위치를 확인하세요.</p>
+                <div id="map" class="border border-slate-200 shadow-inner"></div>
+            </div>
+        </section>
+
+        <section class="bg-gradient-to-b from-indigo-50/50 to-indigo-50/20 rounded-2xl shadow-sm border border-indigo-100 overflow-hidden">
+            <div class="bg-indigo-900 px-6 py-4 flex items-center gap-3">
+                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-white text-indigo-900 text-xs font-bold">3</span>
+                <h2 class="text-lg font-bold text-white">탐구 결과 보고서 제출</h2>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">학번</label>
+                        <input type="text" id="studentId" placeholder="예: 10101" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">이름</label>
+                        <input type="text" id="studentName" placeholder="홍길동" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">그래프 및 지도 분석 결론</label>
+                    <textarea id="answer" rows="4" placeholder="두 지역의 농도 변화 차이점과 지리적 특성을 연계하여 서술하세요." class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"></textarea>
+                </div>
+                <button onclick="submitToFirebase()" class="w-full bg-indigo-600 text-white font-bold py-3.5 px-4 rounded-xl hover:bg-indigo-700 transition shadow-md shadow-indigo-600/10 active:scale-[0.99]">
+                    탐구 결과 데이터베이스 전송하기
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module">
+        // [Firebase 설정 영역 예정 자리]
+
+        window.submitToFirebase = function() {
+            const id = document.getElementById('studentId').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+            const answer = document.getElementById('answer').value.trim();
+            
+            if(!id || !name || !answer) { 
+                alert("학번, 이름, 탐구 내용을 모두 빠짐없이 입력해주세요."); 
+                return; 
+            }
+            
+            alert(`확인되었습니다!\n[${id} ${name}] 학생의 데이터는 Firebase 연동 후 실시간 저장됩니다.`);
+        };
+
+        // 데이터 그래프 초기화
+        const ctx = document.getElementById('co2Chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['2018', '2019', '2020', '2021', '2022'],
+                datasets: [
+                    { label: '하와이 마우나로아 (ppm)', data: [408.5, 411.4, 414.2, 416.4, 418.5], borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.2 },
+                    { label: '충남 안면도 (ppm)', data: [415.2, 417.9, 420.4, 423.1, 425.0], borderColor: '#ef4444', backgroundColor: '#ef4444', tension: 0.2 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 지도 데이터 초기화
+        const map = L.map('map').setView([36.5, 126.5], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        L.marker([36.53, 126.32]).addTo(map).bindPopup('<b>기후변화감시소 (안면도)</b><br>우리나라 대기 성분 실시간 측정지').openPopup();
+    </script>
+</body>
+</html>
